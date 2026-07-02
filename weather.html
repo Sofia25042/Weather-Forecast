@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dự Báo Thời Tiết - Trực Tuyến</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/weather.css">
+</head>
+
+<body>
+    <header class="hero">
+        <div class="hero__overlay"></div>
+        <div class="hero__content">
+            <div class="hero__topbar">
+                <div>
+                    <p class="eyebrow">Weather Forecast</p>
+                    <h1>Thời tiết trực tuyến theo thời gian gần thực</h1>
+                    <p class="hero__subtitle">
+                        Dữ liệu được lấy từ API thời tiết thật, có cache cục bộ, phát hiện vị trí và dự báo 5 ngày.
+                    </p>
+                </div>
+
+                <div class="hero__actions">
+                    <button id="refreshButton" class="ghost-button" type="button">
+                        <i class="fas fa-rotate-right"></i>
+                        Làm mới
+                    </button>
+                    <button id="locationButton" class="primary-button" type="button">
+                        <i class="fas fa-location-crosshairs"></i>
+                        Dùng vị trí hiện tại
+                    </button>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <a href="weather.html" class="nav__link nav__link--active"><i class="fas fa-cloud-sun"></i> Thời Tiết</a>
+                <a href="news.html" class="nav__link"><i class="fas fa-newspaper"></i> Tin Tức</a>
+                <a href="currency.html" class="nav__link"><i class="fas fa-exchange-alt"></i> Tiền Tệ</a>
+                <a href="profile.html" class="nav__link"><i class="fas fa-user"></i> Cá Nhân</a>
+                <a href="signin.html" class="nav__link"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        <!-- Banner cảnh báo thiên tai nguy hiểm (Mặc định ẩn đi) -->
+<div id="disasterAlertBanner" class="card" style="display: none; background: linear-gradient(135deg, #d32f2f, #b71c1c); color: white; border-left: 8px solid #ffeb3b; margin-bottom: 20px; animation: pulse 2s infinite;">
+    <div style="display: flex; align-items: center; gap: 15px; padding: 5px;">
+        <i class="fas fa-triangle-exclamation" style="font-size: 2rem; color: #ffeb3b;"></i>
+        <div>
+            <h3 style="margin: 0; color: #ffeb3b; font-weight: 800;">CẢNH BÁO THỜI TIẾT CỰC ĐOAN!</h3>
+            <p id="disasterAlertText" style="margin: 5px 0 0 0; font-size: 1.05rem;">Phát hiện các chỉ số thời tiết nguy hiểm tại khu vực này. Vui lòng chú ý an toàn.</p>
+        </div>
+    </div>
+</div>
+        <section class="search-panel card">
+            <div>
+                <p class="section-label">Tra cứu toàn cầu</p>
+                <h2>Tìm thành phố để lấy dữ liệu</h2>
+                <p class="muted">
+                    Hỗ trợ tìm kiếm toàn cầu bằng Open-Meteo Geocoding. Kết quả được lưu cache 10 phút để tải nhanh hơn.
+                </p>
+            </div>
+
+            <form id="searchForm" class="search-form">
+                <label class="sr-only" for="cityInput">Tên thành phố</label>
+                <input id="cityInput" name="city" type="text" placeholder="Ví dụ: Hanoi, Tokyo, London" autocomplete="off">
+                <button class="primary-button" type="submit">
+                    <i class="fas fa-magnifying-glass"></i>
+                    Tìm thời tiết
+                </button>
+            </form>
+
+            <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="dashboard-grid">
+            <article class="current-weather card" id="currentWeatherCard">
+                <div class="card__header">
+                    <div>
+                        <p class="section-label">Hiện tại</p>
+                        <h2 id="currentCity">Đang tải...</h2>
+                    </div>
+                    <span id="currentBadge" class="badge">Live</span>
+                </div>
+
+                <div class="current-weather__main">
+                    <div>
+                        <p id="currentCondition" class="current-weather__condition">Đang đồng bộ dữ liệu thời tiết...</p>
+                        <div class="current-weather__temperature">
+                            <span id="currentTemp">--</span>
+                            <span class="unit">°C</span>
+                        </div>
+                        <p id="updatedAt" class="muted">Chưa có thời gian cập nhật.</p>
+                    </div>
+
+                    <div class="weather-icon" id="weatherIcon">
+                        <i class="fas fa-cloud"></i>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <span class="metric__label">Cảm giác như</span>
+                        <strong id="apparentTemp">--</strong>
+                    </div>
+                    <div class="metric">
+                        <span class="metric__label">Độ ẩm</span>
+                        <strong id="humidity">--</strong>
+                    </div>
+                    <div class="metric">
+                        <span class="metric__label">Tốc độ gió</span>
+                        <strong id="windSpeed">--</strong>
+                    </div>
+                    <div class="metric">
+                        <span class="metric__label">Lượng mưa</span>
+                        <strong id="precipitation">--</strong>
+                    </div>
+                </div>
+            </article>
+
+            <aside class="highlights card">
+                <div class="card__header">
+                    <div>
+                        <p class="section-label">Tóm tắt nhanh</p>
+                        <h2>Chi tiết hữu ích</h2>
+                    </div>
+                </div>
+
+                <div class="highlight-list">
+                    <div class="highlight-item">
+                        <i class="fas fa-sun"></i>
+                        <div>
+                            <span class="metric__label">Mặt trời mọc</span>
+                            <strong id="sunrise">--</strong>
+                        </div>
+                    </div>
+                    <div class="highlight-item">
+                        <i class="fas fa-moon"></i>
+                        <div>
+                            <span class="metric__label">Mặt trời lặn</span>
+                            <strong id="sunset">--</strong>
+                        </div>
+                    </div>
+                    <div class="highlight-item">
+                        <i class="fas fa-eye"></i>
+                        <div>
+                            <span class="metric__label">Tầm nhìn</span>
+                            <strong id="visibility">--</strong>
+                        </div>
+                    </div>
+                    <div class="highlight-item">
+                        <i class="fas fa-cloud-rain"></i>
+                        <div>
+                            <span class="metric__label">Khả năng mưa hôm nay</span>
+                            <strong id="rainChance">--</strong>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <section class="card">
+            <div class="card__header">
+                <div>
+                    <p class="section-label">Dự báo</p>
+                    <h2>Dự báo 5 ngày tới</h2>
+                </div>
+            </div>
+
+            <div id="forecastGrid" class="forecast-grid"></div>
+        </section>
+
+        <!-- Khối AI Số 2 ở Dưới cùng -->
+        <section class="card ai-assistant" style="border-top: 3px solid #ff9800;">
+            <div class="card__header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                <div>
+                    <p class="section-label" style="color: #ff9800; font-weight: 700;">
+                        <i class="fas fa-robot"></i> Google Gemini AI Advisor
+                    </p>
+                    <h2>Trợ lý Thời tiết Thông minh</h2>
+                </div>
+                <div class="ai-actions" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button id="askAIButtonBottom" class="primary-button" style="background: linear-gradient(135deg, #ff9800, #e65100); border: none;" type="button">
+                        <i class="fas fa-wand-magic-sparkles"></i> Hỏi AI Lời Khuyên
+                    </button>
+                    <button id="checkDisasterButton" class="primary-button" style="background: linear-gradient(135deg, #d32f2f, #c2185b); border: none;" type="button">
+                        <i class="fas fa-shield-halved"></i> Quét Thiên Tai 5 Ngày
+                    </button>
+                </div>
+            </div>
+
+            <div class="ai-assistant__content" style="margin-top: 15px; line-height: 1.6;">
+                <p id="aiResponseBottom" class="muted" style="padding: 10px; background: rgba(0,0,0,0.02); border-radius: 4px;">
+                    Hãy tìm một thành phố bất kỳ, sau đó nhấn nút <strong>"Hỏi AI Lời Khuyên"</strong> để nhận phân tích cá nhân hóa.
+                </p>
+            </div>
+
+            <div class="ai-disaster__content" style="margin-top: 15px; line-height: 1.6;">
+                <p id="aiDisasterResponse" class="muted" style="padding: 10px; background: rgba(0,0,0,0.02); border-radius: 4px;">
+                    Nhấn nút <strong>"Quét Thiên Tai 5 Ngày"</strong> để AI dò tìm các chỉ số thời tiết cực đoan nguy hiểm.
+                </p>
+            </div>
+        </section>
+        
+        <section class="card">
+            <div class="card__header">
+                <div>
+                    <p class="section-label">Thành phố nổi bật</p>
+                    <h2>So sánh nhanh nhiều nơi trên thế giới</h2>
+                </div>
+            </div>
+
+            <div id="globalCitiesGrid" class="global-cities-grid"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer__grid">
+            <section class="footer__card footer__card--brand">
+                <p class="section-label">Người thực hiện</p>
+                <h3>Đào Bảo An</h3>
+                <p class="footer__text">
+                    Sản phẩm được xây dựng theo hướng weather dashboard hiện đại, ưu tiên dữ liệu thật, giao diện trực quan
+                    và khả năng mở rộng thêm tin tức, tỷ giá, hồ sơ cá nhân trong cùng một hệ sinh thái.
+                </p>
+            </section>
+
+            <section class="footer__card">
+                <p class="section-label">Liên hệ</p>
+                <ul class="footer__list">
+                    <li><i class="fas fa-envelope"></i><span>daobaoan2403@gmail.com</span></li>
+                    <li><i class="fas fa-phone"></i><span>0382551620</span></li>
+                    <li><i class="fab fa-facebook"></i><span>Facebook: Đào Bảo An</span></li>
+                </ul>
+            </section>
+
+            <section class="footer__card">
+                <p class="section-label">Góc thời tiết</p>
+                <ul class="footer__tips">
+                    <li>Mang theo ô hoặc áo mưa khi xác suất mưa vượt 50%.</li>
+                    <li>Ưu tiên kiểm tra gió và độ ẩm nếu bạn di chuyển ngoài trời.</li>
+                    <li>Làm mới dữ liệu định kỳ để theo dõi biến động thời tiết gần thực.</li>
+                </ul>
+            </section>
+        </div>
+
+        <div class="footer__bottom">
+            <p class="footer__meta">Weather Forecast by Đào Bảo An • Dữ liệu: Open-Meteo Forecast API và Geocoding API</p>
+        </div>
+    </footer>
+<script src="js/config.js"></script>
+<script src="js/weather.js?v=99" type="module" defer></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quy Đổi Tiền Tệ - Trực Tuyến</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/currency.css">
+</head>
+<body>
+    <header class="hero">
+        <div class="hero__overlay"></div>
+        <div class="hero__content">
+            <div class="hero__topbar">
+                <div>
+                    <p class="eyebrow">Currency Exchange</p>
+                    <h1>Quy đổi tiền tệ theo tỷ giá cập nhật từ API</h1>
+                    <p class="hero__subtitle">
+                        Giao diện đồng bộ với trang thời tiết, hỗ trợ đổi tiền nhanh, lưu lựa chọn gần nhất và hiển thị
+                        thời gian cập nhật dữ liệu.
+                    </p>
+                </div>
+
+                <div class="hero__actions">
+                    <button id="refreshRatesButton" class="ghost-button" type="button">
+                        <i class="fas fa-rotate-right"></i>
+                        Làm mới tỷ giá
+                    </button>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <a href="weather.html" class="nav__link"><i class="fas fa-cloud-sun"></i> Thời Tiết</a>
+                <a href="news.html" class="nav__link"><i class="fas fa-newspaper"></i> Tin Tức</a>
+                <a href="currency.html" class="nav__link nav__link--active"><i class="fas fa-exchange-alt"></i> Tiền Tệ</a>
+                <a href="profile.html" class="nav__link"><i class="fas fa-user"></i> Cá Nhân</a>
+                <a href="signin.html" class="nav__link"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        <section class="dashboard-grid">
+            <article class="card converter-card">
+                <div class="card__header">
+                    <div>
+                        <p class="section-label">Công cụ chính</p>
+                        <h2>Quy đổi tiền tệ</h2>
+                    </div>
+                    <span class="badge" id="dataBadge">Live API</span>
+                </div>
+
+                <form id="converterForm" class="converter-form">
+                    <div class="field-group field-group--full">
+                        <label for="amount">Số tiền</label>
+                        <input id="amount" name="amount" type="number" min="0" step="0.01" placeholder="Nhập số tiền cần quy đổi" required>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="fromCurrency">Từ tiền tệ</label>
+                        <select id="fromCurrency" name="fromCurrency"></select>
+                    </div>
+
+                    <div class="swap-zone">
+                        <button id="swapButton" class="swap-button" type="button" aria-label="Hoán đổi tiền tệ">
+                            <i class="fas fa-right-left"></i>
+                        </button>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="toCurrency">Sang tiền tệ</label>
+                        <select id="toCurrency" name="toCurrency"></select>
+                    </div>
+
+                    <div class="field-group field-group--full">
+                        <button class="primary-button" type="submit">
+                            <i class="fas fa-calculator"></i>
+                            Quy đổi ngay
+                        </button>
+                    </div>
+                </form>
+
+                <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+
+                <section id="resultCard" class="result-panel result-panel--hidden">
+                    <p class="section-label">Kết quả</p>
+                    <div class="result-panel__amount" id="resultAmount">0</div>
+                    <p class="result-panel__summary" id="resultSummary">Chưa có kết quả quy đổi.</p>
+                    <div class="result-panel__meta">
+                        <span id="resultRate">Tỷ giá: --</span>
+                        <span id="updatedAt">Cập nhật: --</span>
+                    </div>
+                </section>
+            </article>
+
+            <aside class="card info-card">
+                <div class="card__header">
+                    <div>
+                        <p class="section-label">Thông tin nhanh</p>
+                        <h2>Ghi chú sử dụng</h2>
+                    </div>
+                </div>
+
+                <div class="info-list">
+                    <div class="info-item">
+                        <i class="fas fa-bolt"></i>
+                        <div>
+                            <span class="info-item__label">Nguồn dữ liệu</span>
+                            <strong>freecurrencyapi</strong>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <span class="info-item__label">Kiểu cập nhật</span>
+                            <strong>Dữ liệu cập nhật theo ngày</strong>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-database"></i>
+                        <div>
+                            <span class="info-item__label">Cache cục bộ</span>
+                            <strong>30 phút / trình duyệt</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-pairs">
+                    <button class="quick-pair" type="button" data-from="USD" data-to="VND">USD → VND</button>
+                    <button class="quick-pair" type="button" data-from="EUR" data-to="VND">EUR → VND</button>
+                    <button class="quick-pair" type="button" data-from="JPY" data-to="VND">JPY → VND</button>
+                    <button class="quick-pair" type="button" data-from="GBP" data-to="USD">GBP → USD</button>
+                </div>
+            </aside>
+        </section>
+
+        <section class="card">
+            <div class="card__header">
+                <div>
+                    <p class="section-label">Theo dõi nhanh</p>
+                    <h2>Tỷ giá nổi bật</h2>
+                </div>
+            </div>
+
+            <div id="marketGrid" class="market-grid"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div>
+            <h3>Trang tiền tệ của Weather Forecast</h3>
+            <p>Trang này hiện có thể quy đổi tiền tệ bằng API thật, có cache và hiển thị trạng thái rõ ràng.</p>
+        </div>
+    </footer>
+
+    <footer class="site-footer">
+        <div class="site-footer__grid">
+            <section class="site-footer__col site-footer__col--brand">
+                <p class="section-label">Người thực hiện</p>
+                <h3>Đào Bảo An</h3>
+                <p class="site-footer__text">
+                    Công cụ tiền tệ được tích hợp để quy đổi nhanh giữa nhiều đồng tiền, hiển thị trạng thái rõ ràng và
+                    hướng tới trải nghiệm tài chính gọn gàng, dễ dùng trong cùng hệ sản phẩm.
+                </p>
+            </section>
+
+            <section class="site-footer__col">
+                <p class="section-label">Liên hệ</p>
+                <ul class="site-footer__list">
+                    <li><i class="fas fa-envelope"></i><span>daobaoan2403@gmail.com</span></li>
+                    <li><i class="fas fa-phone"></i><span>0382551620</span></li>
+                    <li><i class="fab fa-facebook"></i><span>Facebook: Đào Bảo An</span></li>
+                </ul>
+            </section>
+
+            <section class="site-footer__col">
+                <p class="section-label">Góc tiền tệ</p>
+                <ul class="site-footer__tips">
+                    <li>Luôn kiểm tra thời điểm cập nhật trước khi dùng tỷ giá để tham khảo.</li>
+                    <li>Ưu tiên lưu các cặp tiền thường dùng để thao tác nhanh hơn.</li>
+                    <li>Kết hợp tỷ giá và tin tức để theo dõi thị trường hiệu quả hơn.</li>
+                </ul>
+            </section>
+        </div>
+
+        <div class="site-footer__bottom">
+            <p class="site-footer__meta">Currency module by Đào Bảo An • Quy đổi tiền tệ trực tuyến với dữ liệu API thực</p>
+        </div>
+    </footer>
+
+    <script src="js/currency.js" defer></script>
+</body>
+</html>

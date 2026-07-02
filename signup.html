@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký - Weather Forecast</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+    <header class="auth-hero">
+        <div class="auth-hero__overlay"></div>
+        <div class="auth-hero__content">
+            <a href="weather.html" class="brand">
+                <span class="brand__mark"><i class="fas fa-cloud-sun"></i></span>
+                <span>Weather Forecast</span>
+            </a>
+
+            <div class="auth-hero__grid">
+                <section class="auth-copy">
+                    <p class="eyebrow">Create Account</p>
+                    <h1>Tạo tài khoản mới để lưu dữ liệu cá nhân </h1>
+                    <p class="auth-copy__text">
+                        Hệ thống sẽ kiểm tra email trùng lặp trực tiếp trên Firebase, băm mật khẩu và lưu hồ sơ người dùng
+                        vào collection <code>users</code>.
+                    </p>
+
+                    <div class="auth-points">
+                        <div class="auth-point">
+                            <i class="fas fa-user-check"></i>
+                            <span>Mỗi email chỉ tương ứng một document người dùng</span>
+                        </div>
+                        <div class="auth-point">
+                            <i class="fas fa-key"></i>
+                            <span>Mật khẩu lưu dưới dạng hash, không lưu text thô</span>
+                        </div>
+                        <div class="auth-point">
+                            <i class="fas fa-cloud-arrow-up"></i>
+                            <span>Dữ liệu được lưu trữ vào Firestore</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="auth-card">
+                    <div class="auth-card__header">
+                        <p class="eyebrow">Sign Up</p>
+                        <h2>Tạo tài khoản</h2>
+                        <p class="muted">Điền thông tin để bắt đầu sử dụng ứng dụng.</p>
+                    </div>
+
+                    <form id="signupForm" class="auth-form">
+                        <div class="field-group">
+                            <label for="fullname">Họ và tên</label>
+                            <div class="input-shell">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="fullname" placeholder="Nguyễn Văn A" required>
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="email">Email</label>
+                            <div class="input-shell">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="email" placeholder="you@example.com" required>
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="password">Mật khẩu</label>
+                            <div class="input-shell">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="password" placeholder="Tối thiểu 6 ký tự" required>
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="confirmPassword">Xác nhận mật khẩu</label>
+                            <div class="input-shell">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="confirmPassword" placeholder="Nhập lại mật khẩu" required>
+                            </div>
+                        </div>
+
+                        <button class="primary-button" type="submit">
+                            <i class="fas fa-user-plus"></i>
+                            Tạo tài khoản
+                        </button>
+
+                        <div id="message" class="status-message" role="status" aria-live="polite"></div>
+                    </form>
+
+                    <div class="auth-footer">
+                        <span>Đã có tài khoản?</span>
+                        <a href="signin.html">Đăng nhập ngay</a>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </header>
+
+    <script type="module">
+        // Bundler equivalent: import { getAuth } from "firebase/auth";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDaHOLcGIDHRJwfqlSMphD7K-fQPeT4pUA",
+            authDomain: "weather-app-66a92.firebaseapp.com",
+            projectId: "weather-app-66a92",
+            storageBucket: "weather-app-66a92.firebasestorage.app",
+            messagingSenderId: "759878830203",
+            appId: "1:759878830203:web:489e72d80a9b7150eebade",
+            measurementId: "G-YHERXHXN1D"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth();
+        const db = getFirestore(app);
+
+        const form = document.getElementById("signupForm");
+        const fullnameInput = document.getElementById("fullname");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const confirmPasswordInput = document.getElementById("confirmPassword");
+        const messageEl = document.getElementById("message");
+
+        function registerWithEmailPassword(email, password) {
+            const auth = getAuth();
+            return createUserWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    const user = userCredential.user;
+                    return userCredential;
+                })
+                .catch((error) => {
+                    const errorCode = error.code;
+                    const errorMessage = error.message;
+                    console.error("Signup error:", errorCode, errorMessage, error);
+                    throw error;
+                });
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const fullname = fullnameInput.value.trim();
+            const email = emailInput.value.trim().toLowerCase();
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+
+            if (!fullname || !email || !password || !confirmPassword) {
+                setMessage("Vui lòng điền đầy đủ thông tin.", "error");
+                return;
+            }
+
+            if (fullname.length < 2) {
+                setMessage("Họ và tên phải có ít nhất 2 ký tự.", "error");
+                return;
+            }
+
+            if (!isValidEmail(email)) {
+                setMessage("Email không hợp lệ.", "error");
+                return;
+            }
+
+            if (password.length < 6) {
+                setMessage("Mật khẩu phải có ít nhất 6 ký tự.", "error");
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                setMessage("Mật khẩu xác nhận không khớp.", "error");
+                return;
+            }
+
+            try {
+                setMessage("Đang tạo tài khoản trên Firebase...", "success");
+
+                const emailIndexRef = doc(db, "userEmails", makeEmailKey(email));
+                const existingEmail = await getDoc(emailIndexRef);
+                if (existingEmail.exists()) {
+                    setMessage("Email này đã được đăng ký.", "error");
+                    return;
+                }
+
+                const credential = await registerWithEmailPassword(email, password);
+                const user = credential.user;
+
+                await updateProfile(user, {
+                    displayName: fullname
+                }).catch(() => {});
+
+                const userRef = doc(db, "users", user.uid);
+
+                await setDoc(userRef, {
+                    uid: user.uid,
+                    fullname,
+                    email,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp(),
+                    lastLoginAt: null,
+                    phone: "",
+                    birthday: "",
+                    gender: "other",
+                    location: "",
+                    role: "user",
+                    provider: "firebase-auth",
+                    userAgent: navigator.userAgent
+                });
+
+                await setDoc(emailIndexRef, {
+                    uid: user.uid,
+                    email,
+                    createdAt: serverTimestamp()
+                });
+
+                localStorage.setItem("userEmail", email);
+                localStorage.setItem("userName", fullname);
+                localStorage.setItem("userUid", user.uid);
+
+                setMessage("Đăng ký thành công và đã lưu vào Firebase. Đang chuyển sang đăng nhập...", "success");
+                setTimeout(() => {
+                    window.location.href = "signin.html";
+                }, 1000);
+            } catch (error) {
+                console.error("Signup error:", error);
+                setMessage(getFirestoreErrorMessage(error), "error");
+            }
+        });
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function makeEmailKey(email) {
+            return email.trim().toLowerCase().replace(/[.#$/[\]]/g, "_");
+        }
+
+        function getFirestoreErrorMessage(error) {
+            const code = error?.code || "";
+            if (code.includes("auth/email-already-in-use")) {
+                return "Email này đã được đăng ký trong Firebase Authentication.";
+            }
+            if (code.includes("auth/invalid-api-key")) {
+                return "Firebase API key không hợp lệ. Hãy kiểm tra lại firebaseConfig.";
+            }
+            if (code.includes("auth/network-request-failed")) {
+                return "Không kết nối được Firebase. Hãy kiểm tra mạng, authorized domains và cấu hình project.";
+            }
+            if (code.includes("auth/operation-not-allowed")) {
+                return "Email/Password chưa được bật trong Firebase Authentication.";
+            }
+            if (code.includes("auth/weak-password")) {
+                return "Mật khẩu quá yếu theo chính sách của Firebase.";
+            }
+            if (code.includes("permission-denied")) {
+                return "Firebase đang từ chối quyền ghi/đọc. Hãy kiểm tra Firestore Rules của bạn.";
+            }
+            if (code.includes("unavailable")) {
+                return "Không kết nối được Firebase lúc này. Vui lòng thử lại.";
+            }
+            return "Có lỗi khi lưu người dùng vào Firebase. Vui lòng thử lại.";
+        }
+
+        function setMessage(message, type) {
+            messageEl.textContent = message;
+            messageEl.classList.remove("is-error", "is-success");
+            messageEl.classList.add(type === "error" ? "is-error" : "is-success");
+        }
+    // --- ĐOẠN CODE TỰ ĐỘNG ĐỒNG BỘ EMAIL SANG HỆ THỐNG CẢNH BÁO ---
+// Thay đoạn link bên dưới bằng "URL ứng dụng web" bạn vừa copy ở Bước 1
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzGrM4i9b4Znjr2zcJcpfiQTg0Srg1Ulb79dCTVyHv9i3YqUQTvB6t-mYsla1_HsYL-/exec"; 
+
+fetch(APPS_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors", // Thiết lập để tránh lỗi chặn tên miền chéo (CORS)
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+        fullname: userData.fullname || "", // Lấy họ tên từ Firestore của bạn
+        email: email // Lấy email người dùng vừa nhập[cite: 5]
+    })
+})
+.then(() => console.log("Hệ thống cảnh báo: Đã đồng bộ email người dùng thành công!"))
+.catch(err => console.error("Lỗi đồng bộ email cảnh báo:", err));
+// -------------------------------------------------------------
+    </script>
+</body>
+</html>

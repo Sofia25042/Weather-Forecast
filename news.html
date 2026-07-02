@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tin Tức Thời Tiết Toàn Cầu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/news.css">
+</head>
+<body>
+    <header class="hero">
+        <div class="hero__overlay"></div>
+        <div class="hero__content">
+            <div class="hero__topbar">
+                <div>
+                    <p class="eyebrow">Global Weather News</p>
+                    <h1>Tin tức thế giới liên quan đến thời tiết theo ngày</h1>
+                    <p class="hero__subtitle">
+                        Trang này lấy dữ liệu mới từ GNews API để theo dõi bão, lũ, nắng nóng, hạn hán và các bài
+                        báo khí hậu toàn cầu trong những ngày gần đây.
+                    </p>
+                </div>
+
+                <div class="hero__actions">
+                    <button id="refreshButton" class="ghost-button" type="button">
+                        <i class="fas fa-rotate-right"></i>
+                        Làm mới tin
+                    </button>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <a href="weather.html" class="nav__link"><i class="fas fa-cloud-sun"></i> Thời Tiết</a>
+                <a href="news.html" class="nav__link nav__link--active"><i class="fas fa-newspaper"></i> Tin Tức</a>
+                <a href="currency.html" class="nav__link"><i class="fas fa-exchange-alt"></i> Tiền Tệ</a>
+                <a href="profile.html" class="nav__link"><i class="fas fa-user"></i> Cá Nhân</a>
+                <a href="signin.html" class="nav__link"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        <section class="card control-card">
+            <div class="control-card__top">
+                <div>
+                    <p class="section-label">Lọc nội dung</p>
+                    <h2>Tìm và lọc tin theo ngày</h2>
+                </div>
+                <span id="dataBadge" class="badge">GNews API</span>
+            </div>
+
+            <div class="control-grid">
+                <div class="field-group">
+                    <label for="newsSearch">Tìm trong tiêu đề hoặc nội dung</label>
+                    <input id="newsSearch" type="text" placeholder="Ví dụ: flood, cyclone, heatwave, climate">
+                </div>
+
+                <div class="field-group">
+                    <label for="dayFilter">Khoảng thời gian</label>
+                    <select id="dayFilter">
+                        <option value="1">Hôm nay</option>
+                        <option value="7" selected>7 ngày gần nhất</option>
+                        <option value="30">30 ngày gần nhất</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="topic-pills">
+                <button class="topic-pill topic-pill--active" data-topic="all" type="button">Tất cả</button>
+                <button class="topic-pill" data-topic="storm" type="button">Bão</button>
+                <button class="topic-pill" data-topic="flood" type="button">Lũ lụt</button>
+                <button class="topic-pill" data-topic="heat" type="button">Nắng nóng</button>
+                <button class="topic-pill" data-topic="climate" type="button">Khí hậu</button>
+                <button class="topic-pill" data-topic="drought" type="button">Hạn hán</button>
+            </div>
+
+            <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="dashboard-grid">
+            <article class="card summary-card">
+                <div class="card__header">
+                    <div>
+                        <p class="section-label">Tóm tắt</p>
+                        <h2>Ảnh chụp nhanh</h2>
+                    </div>
+                </div>
+
+                <div class="summary-metrics">
+                    <div class="metric-box">
+                        <span class="metric-box__label">Số tin hiển thị</span>
+                        <strong id="articleCount">0</strong>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-box__label">Khoảng thời gian</span>
+                        <strong id="rangeLabel">7 ngày</strong>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-box__label">Nguồn</span>
+                            <strong>GNews</strong>
+                    </div>
+                </div>
+            </article>
+
+            <aside class="card info-card">
+                <div class="card__header">
+                    <div>
+                        <p class="section-label">Nguồn dữ liệu</p>
+                        <h2>Thông tin API</h2>
+                    </div>
+                </div>
+
+                <div class="info-list">
+                    <div class="info-item">
+                        <i class="fas fa-globe"></i>
+                        <div>
+                            <span class="info-item__label">Nguồn</span>
+                            <strong>GDELT DOC 2.0</strong>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-calendar-day"></i>
+                        <div>
+                            <span class="info-item__label">Kiểu dữ liệu</span>
+                            <strong>Tin bài toàn cầu theo từ khóa và thời gian</strong>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-filter"></i>
+                        <div>
+                            <span class="info-item__label">Từ khóa chính</span>
+                            <strong>weather, storm, flood, climate, drought</strong>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <section class="card">
+            <div class="card__header">
+                <div>
+                    <p class="section-label">Tin cập nhật</p>
+                    <h2>Danh sách tin thời tiết toàn cầu</h2>
+                </div>
+            </div>
+
+            <div id="newsGrid" class="news-grid"></div>
+        </section>
+    </main>
+
+    <div id="newsModal" class="modal">
+        <div class="modal__panel">
+            <button id="closeModalButton" class="modal__close" type="button" aria-label="Đóng">
+                <i class="fas fa-times"></i>
+            </button>
+            <div id="modalContent" class="modal__content"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div>
+            <h3>Trang tin tức của Weather Forecast</h3>
+            <p>Tin được lấy từ GNews API và hiển thị theo ngày để bạn dễ theo dõi diễn biến thời tiết toàn cầu.</p>
+        </div>
+        <p class="footer__meta">Nguồn tham khảo API: GNews API documentation.</p>
+    </footer>
+
+    <footer class="site-footer">
+        <div class="site-footer__grid">
+            <section class="site-footer__col site-footer__col--brand">
+                <p class="section-label">Người thực hiện</p>
+                <h3>Đào Bảo An</h3>
+                <p class="site-footer__text">
+                    Trang tin tức giúp theo dõi nhanh các diễn biến thời tiết toàn cầu theo ngày, kết nối cùng dashboard
+                    thời tiết và tiền tệ để tạo nên một trải nghiệm theo dõi thông tin thực tế, liền mạch.
+                </p>
+            </section>
+
+            <section class="site-footer__col">
+                <p class="section-label">Liên hệ</p>
+                <ul class="site-footer__list">
+                    <li><i class="fas fa-envelope"></i><span>daobaoan2403@gmail.com</span></li>
+                    <li><i class="fas fa-phone"></i><span>0382551620</span></li>
+                    <li><i class="fab fa-facebook"></i><span>Facebook: Đào Bảo An</span></li>
+                </ul>
+            </section>
+
+            <section class="site-footer__col">
+                <p class="section-label">Góc tin tức</p>
+                <ul class="site-footer__tips">
+                    <li>Theo dõi theo ngày để nắm nhanh các hiện tượng thời tiết nổi bật.</li>
+                    <li>Kết hợp bộ lọc chủ đề để tìm bão, lũ, nắng nóng hoặc khí hậu.</li>
+                    <li>Ưu tiên kiểm tra nguồn bài viết gốc khi cần thông tin chi tiết hơn.</li>
+                </ul>
+            </section>
+        </div>
+
+        <div class="site-footer__bottom">
+            <p class="site-footer__meta">News module by Đào Bảo An • Tin tức thời tiết toàn cầu theo ngày từ API trực tuyến</p>
+        </div>
+    </footer>
+<script src="js/config.js"></script>
+    <script src="js/news.js" defer></script>
+</body>
+</html>

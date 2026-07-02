@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ Sơ Cá Nhân - Weather Forecast</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/profile.css">
+</head>
+<body>
+    <header class="hero">
+        <div class="hero__overlay"></div>
+        <div class="hero__content">
+            <div class="hero__topbar">
+                <div>
+                    <p class="eyebrow">Personal Profile</p>
+                    <h1>Quản lý hồ sơ cá nhân và lưu thẳng vào Firebase của bạn</h1>
+                    <p class="hero__subtitle">
+                        Trang hồ sơ mới đồng bộ với các trang weather, currency và news. Dữ liệu được đọc và cập nhật
+                        trực tiếp vào Firestore theo đúng tài khoản Firebase Authentication hiện tại.
+                    </p>
+                </div>
+
+                <div class="hero__actions">
+                    <button id="reloadProfileButton" class="ghost-button" type="button">
+                        <i class="fas fa-rotate-right"></i>
+                        Tải lại hồ sơ
+                    </button>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <a href="weather.html" class="nav__link"><i class="fas fa-cloud-sun"></i> Thời Tiết</a>
+                <a href="news.html" class="nav__link"><i class="fas fa-newspaper"></i> Tin Tức</a>
+                <a href="currency.html" class="nav__link"><i class="fas fa-exchange-alt"></i> Tiền Tệ</a>
+                <a href="profile.html" class="nav__link nav__link--active"><i class="fas fa-user"></i> Cá Nhân</a>
+                <a href="signin.html" class="nav__link"><i class="fas fa-sign-out-alt"></i> Đăng Xuất</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        <section class="dashboard-grid">
+            <article class="card profile-summary">
+                <div class="profile-summary__top">
+                    <div class="avatar" id="avatarInitial">U</div>
+                    <div>
+                        <p class="section-label">Tài khoản hiện tại</p>
+                        <h2 id="profileDisplayName">Đang tải hồ sơ...</h2>
+                        <p class="muted" id="profileDisplayEmail">Chưa có email</p>
+                    </div>
+                </div>
+
+                <div class="metric-grid">
+                    <div class="metric-box">
+                        <span class="metric-box__label">UID</span>
+                        <strong id="profileUid">--</strong>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-box__label">Cập nhật gần nhất</span>
+                        <strong id="lastUpdated">--</strong>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-box__label">Trạng thái</span>
+                        <strong id="profileStatus">Đang đồng bộ</strong>
+                    </div>
+                </div>
+            </article>
+
+            <aside class="card info-card">
+                <div class="card__header">
+                    <div>
+                        <p class="section-label">Kết nối dữ liệu</p>
+                        <h2>Thông tin lưu trữ</h2>
+                    </div>
+                </div>
+
+                <div class="info-list">
+                    <div class="info-item">
+                        <i class="fas fa-user-shield"></i>
+                        <div>
+                            <span class="info-item__label">Định danh</span>
+                            <strong>Firebase Authentication</strong>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-database"></i>
+                        <div>
+                            <span class="info-item__label">Collection</span>
+                            <strong>users/{uid}</strong>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-cloud-arrow-up"></i>
+                        <div>
+                            <span class="info-item__label">Cơ chế lưu</span>
+                            <strong>setDoc merge + updateProfile</strong>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <section class="card">
+            <div class="card__header">
+                <div>
+                    <p class="section-label">Chỉnh sửa hồ sơ</p>
+                    <h2>Thông tin cá nhân</h2>
+                </div>
+            </div>
+
+            <form id="profileForm" class="profile-form">
+                <div class="field-group">
+                    <label for="fullname">Họ và tên</label>
+                    <div class="input-shell">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="fullname" placeholder="Nguyễn Văn A" required>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="email">Email</label>
+                    <div class="input-shell">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" placeholder="you@example.com" readonly>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="phone">Số điện thoại</label>
+                    <div class="input-shell">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" id="phone" placeholder="0912 345 678">
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="birthday">Ngày sinh</label>
+                    <div class="input-shell">
+                        <i class="fas fa-cake-candles"></i>
+                        <input type="date" id="birthday">
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="gender">Giới tính</label>
+                    <div class="input-shell input-shell--select">
+                        <i class="fas fa-venus-mars"></i>
+                        <select id="gender">
+                            <option value="male">Nam</option>
+                            <option value="female">Nữ</option>
+                            <option value="other">Khác</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="location">Địa điểm</label>
+                    <div class="input-shell">
+                        <i class="fas fa-location-dot"></i>
+                        <input type="text" id="location" placeholder="Hà Nội, Việt Nam">
+                    </div>
+                </div>
+
+                <div class="field-group field-group--full">
+                    <label for="bio">Giới thiệu ngắn</label>
+                    <textarea id="bio" rows="4" placeholder="Mô tả ngắn về bạn hoặc sở thích theo dõi thời tiết..."></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button class="primary-button" type="submit">
+                        <i class="fas fa-floppy-disk"></i>
+                        Lưu hồ sơ
+                    </button>
+                    <button id="resetButton" class="ghost-button" type="button">
+                        <i class="fas fa-arrow-rotate-left"></i>
+                        Khôi phục
+                    </button>
+                </div>
+
+                <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+            </form>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div>
+            <h3>Trang hồ sơ đã được đồng bộ với hệ giao diện mới</h3>
+            <p>Thông tin được đọc và lưu trực tiếp vào Firebase theo đúng tài khoản đang đăng nhập.</p>
+        </div>
+        <p class="footer__meta">Nếu bạn chưa đăng nhập, trang sẽ yêu cầu quay lại `signin.html` để xác thực trước khi sửa hồ sơ.</p>
+    </footer>
+
+    <footer class="site-footer">
+        <div class="site-footer__grid">
+            <section class="site-footer__col site-footer__col--brand">
+                <p class="section-label">Người thực hiện</p>
+                <h3>Đào Bảo An</h3>
+                <p class="site-footer__text">
+                    Weather Forecast được phát triển theo hướng dashboard hiện đại, đồng bộ giao diện giữa thời tiết, tin tức,
+                    tiền tệ và hồ sơ cá nhân trong cùng một sản phẩm.
+                </p>
+            </section>
+
+            <section class="site-footer__col">
+                <p class="section-label">Liên hệ</p>
+                <ul class="site-footer__list">
+                    <li><i class="fas fa-envelope"></i><span>daobaoan2403@gmail.com</span></li>
+                    <li><i class="fas fa-phone"></i><span>0382551620</span></li>
+                    <li><i class="fab fa-facebook"></i><span>Facebook: Đào Bảo An</span></li>
+                </ul>
+            </section>
+
+            <section class="site-footer__col">
+                <p class="section-label">Góc hồ sơ</p>
+                <ul class="site-footer__tips">
+                    <li>Cập nhật thông tin cá nhân để đồng bộ tốt hơn giữa các trang.</li>
+                    <li>Đăng nhập đúng tài khoản Firebase trước khi chỉnh sửa hồ sơ.</li>
+                    <li>Kiểm tra lại email và số điện thoại để lưu trữ chính xác.</li>
+                </ul>
+            </section>
+        </div>
+
+        <div class="site-footer__bottom">
+            <p class="site-footer__meta">Profile module by Đào Bảo An • Đồng bộ dữ liệu với Firebase Authentication và Firestore</p>
+        </div>
+    </footer>
+
+    <script src="js/profile.js" type="module"></script>
+</body>
+</html>
